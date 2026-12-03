@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="hr_hospital_doctor_demo_1" model="hr.hospital.doctor">
+        <field name="name">Іван Петренко</field>
+        <field name="specialty">Терапевт</field>
+        <field name="phone">+380501112233</field>
+    </record>
+
+    <record id="hr_hospital_doctor_demo_2" model="hr.hospital.doctor">
+        <field name="name">Олена Коваленко</field>
+        <field name="specialty">Педіатр</field>
+        <field name="phone">+380672223344</field>
+        <field name="supervisor_id" ref="hr_hospital_doctor_demo_1"/>
+    </record>
+
+    <record id="hr_hospital_doctor_demo_3" model="hr.hospital.doctor">
+        <field name="name">Андрій Шевчук</field>
+        <field name="specialty">Хірург</field>
+        <field name="phone">+380933334455</field>
+        <field name="supervisor_id" ref="hr_hospital_doctor_demo_1"/>
+    </record>
+
+</odoo>

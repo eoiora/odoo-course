@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+
+    <record id="hr_hospital_disease_flu" model="hr.hospital.disease">
+        <field name="name">Грип</field>
+        <field name="description">Гостра вірусна інфекція дихальних шляхів.</field>
+    </record>
+
+    <record id="hr_hospital_disease_angina" model="hr.hospital.disease">
+        <field name="name">Ангіна</field>
+        <field name="description">Запалення піднебінних мигдаликів.</field>
+    </record>
+
+    <record id="hr_hospital_disease_bronchitis" model="hr.hospital.disease">
+        <field name="name">Бронхіт</field>
+        <field name="description">Запалення слизової оболонки бронхів.</field>
+    </record>
+
+</odoo>

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="hr_hospital_patient_demo_1" model="hr.hospital.patient">
+        <field name="name">Марія Бондаренко</field>
+        <field name="birth_date">1990-04-12</field>
+        <field name="gender">female</field>
+        <field name="doctor_id" ref="hr_hospital_doctor_demo_1"/>
+    </record>
+
+    <record id="hr_hospital_patient_demo_2" model="hr.hospital.patient">
+        <field name="name">Петро Ткаченко</field>
+        <field name="birth_date">1985-09-03</field>
+        <field name="gender">male</field>
+        <field name="doctor_id" ref="hr_hospital_doctor_demo_2"/>
+    </record>
+
+    <record id="hr_hospital_patient_demo_3" model="hr.hospital.patient">
+        <field name="name">Софія Мельник</field>
+        <field name="birth_date">2015-01-25</field>
+        <field name="gender">female</field>
+        <field name="doctor_id" ref="hr_hospital_doctor_demo_2"/>
+    </record>
+
+</odoo>
