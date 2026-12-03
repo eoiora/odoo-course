@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="hr_hospital_doctor_view_list" model="ir.ui.view">
+        <field name="name">hr.hospital.doctor.list</field>
+        <field name="model">hr.hospital.doctor</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="specialty"/>
+                <field name="phone"/>
+                <field name="supervisor_id"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="hr_hospital_doctor_view_form" model="ir.ui.view">
+        <field name="name">hr.hospital.doctor.form</field>
+        <field name="model">hr.hospital.doctor</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name" placeholder="Ім'я лікаря"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="specialty"/>
+                            <field name="phone"/>
+                        </group>
+                        <group>
+                            <field name="supervisor_id"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="hr_hospital_doctor_action" model="ir.actions.act_window">
+        <field name="name">Лікарі</field>
+        <field name="res_model">hr.hospital.doctor</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+</odoo>
