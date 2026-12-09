@@ -9,6 +9,10 @@ class HrHospitalDoctor(models.Model):
     name = fields.Char(string="Ім'я", required=True)
     specialty = fields.Char(string='Спеціальність')
     phone = fields.Char(string='Телефон')
+    category_id = fields.Many2one(
+        comodel_name='hospital.doctor.category',
+        string='Категорія',
+    )
     supervisor_id = fields.Many2one(
         comodel_name='hr.hospital.doctor',
         string='Лікар, що спостерігає',

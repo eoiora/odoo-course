@@ -8,6 +8,7 @@
             <list>
                 <field name="name"/>
                 <field name="specialty"/>
+                <field name="category_id"/>
                 <field name="phone"/>
                 <field name="supervisor_id"/>
             </list>
@@ -29,6 +30,7 @@
                             <field name="phone"/>
                         </group>
                         <group>
+                            <field name="category_id"/>
                             <field name="supervisor_id"/>
                         </group>
                     </group>

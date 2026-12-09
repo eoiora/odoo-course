@@ -1,6 +1,6 @@
 {
     'name': 'Hospital',
-    'version': '19.0.1.0.0',
+    'version': '19.0.1.1.0',
     'summary': 'Облік лікарів, пацієнтів, хвороб і візитів',
     'author': 'eoiora',
     'website': 'https://github.com/eoiora/odoo-course',
@@ -9,16 +9,20 @@
     'depends': ['base'],
     'data': [
         'security/ir.model.access.csv',
+        'views/hospital_doctor_category_views.xml',
         'views/hr_hospital_doctor_views.xml',
         'views/hr_hospital_patient_views.xml',
         'views/hr_hospital_disease_views.xml',
         'views/hr_hospital_visit_views.xml',
+        'views/hospital_doctor_history_views.xml',
         'views/hr_hospital_menus.xml',
+        'data/hospital_doctor_category_data.xml',
         'data/hr_hospital_disease_data.xml',
     ],
     'demo': [
         'demo/hr_hospital_doctor_demo.xml',
         'demo/hr_hospital_patient_demo.xml',
+        'demo/hospital_doctor_history_demo.xml',
     ],
     'installable': True,
     'application': True,
