@@ -3,6 +3,7 @@ from odoo import fields, models
 
 class HrHospitalDoctor(models.Model):
     _name = 'hr.hospital.doctor'
+    _inherit = ['hospital.medic.info']
     _description = 'Лікар'
     _order = 'name'
 

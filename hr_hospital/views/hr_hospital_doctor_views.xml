@@ -34,6 +34,20 @@
                             <field name="supervisor_id"/>
                         </group>
                     </group>
+                    <notebook>
+                        <page string="Медичні дані" name="medic_info">
+                            <group>
+                                <group>
+                                    <field name="birth_date"/>
+                                    <field name="age"/>
+                                </group>
+                                <group>
+                                    <field name="gender"/>
+                                    <field name="blood_type"/>
+                                </group>
+                            </group>
+                        </page>
+                    </notebook>
                 </sheet>
             </form>
         </field>
