@@ -6,6 +6,8 @@
         <field name="birth_date">1990-04-12</field>
         <field name="gender">female</field>
         <field name="doctor_id" ref="hr_hospital_doctor_demo_1"/>
+        <field name="insurance_number">AA-1000001</field>
+        <field name="blood_type">a_pos</field>
     </record>
 
     <record id="hr_hospital_patient_demo_2" model="hr.hospital.patient">
@@ -13,6 +15,8 @@
         <field name="birth_date">1985-09-03</field>
         <field name="gender">male</field>
         <field name="doctor_id" ref="hr_hospital_doctor_demo_2"/>
+        <field name="insurance_number">AA-1000002</field>
+        <field name="blood_type">o_neg</field>
     </record>
 
     <record id="hr_hospital_patient_demo_3" model="hr.hospital.patient">
@@ -20,6 +24,8 @@
         <field name="birth_date">2015-01-25</field>
         <field name="gender">female</field>
         <field name="doctor_id" ref="hr_hospital_doctor_demo_2"/>
+        <field name="insurance_number">AA-1000003</field>
+        <field name="blood_type">ab_pos</field>
     </record>
 
 </odoo>

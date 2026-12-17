@@ -6,10 +6,17 @@
         <field name="model">hr.hospital.visit</field>
         <field name="arch" type="xml">
             <list>
-                <field name="visit_date"/>
+                <field name="planned_datetime"/>
+                <field name="visit_datetime" optional="show"/>
                 <field name="patient_id"/>
                 <field name="doctor_id"/>
                 <field name="disease_id"/>
+                <field name="state"
+                       widget="badge"
+                       decoration-info="state == 'planned'"
+                       decoration-success="state == 'done'"
+                       decoration-muted="state == 'cancelled'"/>
+                <field name="active" column_invisible="True"/>
             </list>
         </field>
     </record>
@@ -19,6 +26,23 @@
         <field name="model">hr.hospital.visit</field>
         <field name="arch" type="xml">
             <form>
+                <header>
+                    <button name="action_done"
+                            type="object"
+                            string="Завершити"
+                            class="btn-primary"
+                            invisible="state != 'planned'"/>
+                    <button name="action_cancel"
+                            type="object"
+                            string="Скасувати"
+                            invisible="state != 'planned'"/>
+                    <button name="action_plan"
+                            type="object"
+                            string="Повернути в заплановані"
+                            invisible="state != 'cancelled'"/>
+                    <field name="state" widget="statusbar"/>
+                    <field name="active" invisible="1"/>
+                </header>
                 <sheet>
                     <div class="oe_title">
                         <h1><field name="name"/></h1>
@@ -26,16 +50,47 @@
                     <group>
                         <group>
                             <field name="patient_id"/>
-                            <field name="doctor_id"/>
-                        </group>
-                        <group>
-                            <field name="visit_date"/>
+                            <field name="doctor_id"
+                                   readonly="state == 'done'"/>
                             <field name="disease_id"/>
                         </group>
+                        <group>
+                            <field name="planned_datetime"
+                                   readonly="state == 'done'"/>
+                            <field name="visit_datetime"
+                                   readonly="state == 'done'"/>
+                        </group>
                     </group>
-                    <field name="notes" placeholder="Примітки лікаря"/>
+                    <notebook>
+                        <page string="Епікриз" name="summary">
+                            <field name="summary"/>
+                        </page>
+                    </notebook>
                 </sheet>
             </form>
+        </field>
+    </record>
+
+    <record id="hr_hospital_visit_view_search" model="ir.ui.view">
+        <field name="name">hr.hospital.visit.search</field>
+        <field name="model">hr.hospital.visit</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="patient_id"/>
+                <field name="doctor_id"/>
+                <field name="disease_id"/>
+                <filter string="Заплановані" name="planned"
+                        domain="[('state', '=', 'planned')]"/>
+                <filter string="Завершені" name="done"
+                        domain="[('state', '=', 'done')]"/>
+                <filter string="Скасовані" name="cancelled"
+                        domain="[('state', '=', 'cancelled')]"/>
+                <separator/>
+                <filter string="Статус" name="group_state"
+                        context="{'group_by': 'state'}"/>
+                <filter string="Лікар" name="group_doctor"
+                        context="{'group_by': 'doctor_id'}"/>
+            </search>
         </field>
     </record>
 

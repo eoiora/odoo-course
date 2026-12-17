@@ -13,4 +13,13 @@ class HrHospitalPatient(models.Model):
         comodel_name='hr.hospital.doctor',
         string='Персональний лікар',
     )
+    doctor_history_ids = fields.One2many(
+        comodel_name='hospital.doctor.history',
+        inverse_name='patient_id',
+        string='Історія персональних лікарів',
+    )
+    insurance_number = fields.Char(
+        string='Номер страхового поліса',
+        size=20,
+    )
     active = fields.Boolean(default=True)
