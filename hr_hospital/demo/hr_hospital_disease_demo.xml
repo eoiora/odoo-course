@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="hr_hospital_disease_demo_infectious" model="hr.hospital.disease">
+        <field name="name">Інфекційні хвороби</field>
+    </record>
+
+    <record id="hr_hospital_disease_demo_viral" model="hr.hospital.disease">
+        <field name="name">Вірусні інфекції</field>
+        <field name="parent_id" ref="hr_hospital_disease_demo_infectious"/>
+    </record>
+
+    <record id="hr_hospital_disease_demo_seasonal_flu" model="hr.hospital.disease">
+        <field name="name">Сезонний грип</field>
+        <field name="parent_id" ref="hr_hospital_disease_demo_viral"/>
+    </record>
+
+    <record id="hr_hospital_disease_demo_bacterial" model="hr.hospital.disease">
+        <field name="name">Бактеріальні інфекції</field>
+        <field name="parent_id" ref="hr_hospital_disease_demo_infectious"/>
+    </record>
+
+    <record id="hr_hospital_disease_demo_strep" model="hr.hospital.disease">
+        <field name="name">Стрептококова ангіна</field>
+        <field name="parent_id" ref="hr_hospital_disease_demo_bacterial"/>
+    </record>
+
+</odoo>

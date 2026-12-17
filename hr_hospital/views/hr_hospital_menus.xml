@@ -23,6 +23,12 @@
               action="hr_hospital_visit_action"
               sequence="30"/>
 
+    <menuitem id="hospital_doctor_history_menu"
+              name="Історія лікарів"
+              parent="hr_hospital_menu_root"
+              action="hospital_doctor_history_action"
+              sequence="40"/>
+
     <menuitem id="hr_hospital_config_menu"
               name="Довідники"
               parent="hr_hospital_menu_root"
@@ -33,5 +39,11 @@
               parent="hr_hospital_config_menu"
               action="hr_hospital_disease_action"
               sequence="10"/>
+
+    <menuitem id="hospital_doctor_category_menu"
+              name="Кваліфікації лікарів"
+              parent="hr_hospital_config_menu"
+              action="hospital_doctor_category_action"
+              sequence="20"/>
 
 </odoo>

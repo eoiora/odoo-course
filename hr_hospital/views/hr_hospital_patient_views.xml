@@ -8,7 +8,9 @@
             <list>
                 <field name="name"/>
                 <field name="birth_date"/>
+                <field name="age"/>
                 <field name="gender"/>
+                <field name="blood_type"/>
                 <field name="phone"/>
                 <field name="doctor_id"/>
             </list>
@@ -27,13 +29,29 @@
                     <group>
                         <group>
                             <field name="birth_date"/>
+                            <field name="age"/>
                             <field name="gender"/>
+                            <field name="blood_type"/>
                         </group>
                         <group>
                             <field name="phone"/>
                             <field name="doctor_id"/>
+                            <field name="insurance_number"/>
                         </group>
                     </group>
+                    <notebook>
+                        <page string="Історія лікарів" name="doctor_history">
+                            <field name="doctor_history_ids"
+                                   context="{'active_test': False}">
+                                <list editable="bottom">
+                                    <field name="doctor_id"/>
+                                    <field name="assign_date"/>
+                                    <field name="change_date"/>
+                                    <field name="active"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
                 </sheet>
             </form>
         </field>

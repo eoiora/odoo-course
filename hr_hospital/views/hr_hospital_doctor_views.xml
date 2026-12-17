@@ -8,8 +8,10 @@
             <list>
                 <field name="name"/>
                 <field name="specialty"/>
+                <field name="category_id"/>
+                <field name="is_intern"/>
+                <field name="mentor_id"/>
                 <field name="phone"/>
-                <field name="supervisor_id"/>
             </list>
         </field>
     </record>
@@ -27,11 +29,30 @@
                         <group>
                             <field name="specialty"/>
                             <field name="phone"/>
+                            <field name="user_id"/>
                         </group>
                         <group>
-                            <field name="supervisor_id"/>
+                            <field name="category_id"/>
+                            <field name="is_intern"/>
+                            <field name="mentor_id"
+                                   invisible="not is_intern"
+                                   domain="[('is_intern', '=', False), ('id', '!=', id)]"/>
                         </group>
                     </group>
+                    <notebook>
+                        <page string="Медичні дані" name="medic_info">
+                            <group>
+                                <group>
+                                    <field name="birth_date"/>
+                                    <field name="age"/>
+                                </group>
+                                <group>
+                                    <field name="gender"/>
+                                    <field name="blood_type"/>
+                                </group>
+                            </group>
+                        </page>
+                    </notebook>
                 </sheet>
             </form>
         </field>

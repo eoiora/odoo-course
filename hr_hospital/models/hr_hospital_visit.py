@@ -1,41 +1,89 @@
 from odoo import api, fields, models
+from odoo.exceptions import UserError
 
 
 class HrHospitalVisit(models.Model):
     _name = 'hr.hospital.visit'
     _description = 'Візит пацієнта'
-    _order = 'visit_date desc'
+    _order = 'planned_datetime desc'
+
+    PROTECTED_FIELDS = ('planned_datetime', 'visit_datetime', 'doctor_id')
 
     name = fields.Char(
         string='Візит',
         compute='_compute_name',
         store=True,
     )
-    patient_id = fields.Many2one(
-        comodel_name='hr.hospital.patient',
-        string='Пацієнт',
+    state = fields.Selection(
+        selection=[
+            ('planned', 'Заплановано'),
+            ('done', 'Завершено'),
+            ('cancelled', 'Скасовано'),
+        ],
+        string='Статус візиту',
+        default='planned',
         required=True,
     )
+    planned_datetime = fields.Datetime(
+        string='Запланована дата та час',
+        default=fields.Datetime.now,
+        required=True,
+    )
+    visit_datetime = fields.Datetime(string='Фактична дата та час')
     doctor_id = fields.Many2one(
         comodel_name='hr.hospital.doctor',
         string='Лікар',
         required=True,
     )
-    disease_id = fields.Many2one(
-        comodel_name='hr.hospital.disease',
-        string='Діагноз',
-    )
-    visit_date = fields.Datetime(
-        string='Дата візиту',
-        default=fields.Datetime.now,
+    patient_id = fields.Many2one(
+        comodel_name='hr.hospital.patient',
+        string='Пацієнт',
         required=True,
     )
-    notes = fields.Text(string='Примітки')
+    disease_id = fields.Many2one(
+        comodel_name='hr.hospital.disease',
+        string='Хвороба',
+    )
+    summary = fields.Html(string='Епікриз')
+    active = fields.Boolean(default=True)
 
-    @api.depends('patient_id.name', 'visit_date')
+    @api.depends('patient_id.name', 'planned_datetime')
     def _compute_name(self):
         for visit in self:
             date = ''
-            if visit.visit_date:
-                date = visit.visit_date.strftime('%Y-%m-%d %H:%M')
+            if visit.planned_datetime:
+                date = visit.planned_datetime.strftime('%Y-%m-%d %H:%M')
             visit.name = f"{visit.patient_id.name or ''} {date}".strip()
+
+    def write(self, vals):
+        done_visits = self.filtered(lambda v: v.state == 'done')
+        if done_visits:
+            if any(field in vals for field in self.PROTECTED_FIELDS):
+                raise UserError(self.env._(
+                    'Не можна змінювати дату, час або лікаря візиту, '
+                    'що вже відбувся.'
+                ))
+            if 'active' in vals and not vals['active']:
+                raise UserError(self.env._(
+                    'Не можна архівувати візит, що вже відбувся.'
+                ))
+        return super().write(vals)
+
+    @api.ondelete(at_uninstall=False)
+    def _unlink_except_done(self):
+        if any(visit.state == 'done' for visit in self):
+            raise UserError(self.env._(
+                'Не можна видаляти візит, що вже відбувся.'
+            ))
+
+    def action_done(self):
+        self.write({
+            'state': 'done',
+            'visit_datetime': fields.Datetime.now(),
+        })
+
+    def action_cancel(self):
+        self.write({'state': 'cancelled'})
+
+    def action_plan(self):
+        self.write({'state': 'planned'})
