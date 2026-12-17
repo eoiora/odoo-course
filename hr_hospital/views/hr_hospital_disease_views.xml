@@ -6,8 +6,9 @@
         <field name="model">hr.hospital.disease</field>
         <field name="arch" type="xml">
             <list>
-                <field name="name"/>
+                <field name="complete_name"/>
                 <field name="description"/>
+                <field name="active" column_invisible="True"/>
             </list>
         </field>
     </record>
@@ -17,15 +18,44 @@
         <field name="model">hr.hospital.disease</field>
         <field name="arch" type="xml">
             <form>
+                <field name="active" invisible="1"/>
                 <sheet>
                     <div class="oe_title">
                         <h1><field name="name" placeholder="Назва хвороби"/></h1>
                     </div>
                     <group>
+                        <field name="parent_id"/>
+                        <field name="complete_name"/>
                         <field name="description"/>
                     </group>
+                    <notebook>
+                        <page string="Підкатегорії" name="children">
+                            <field name="child_ids">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="description"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
                 </sheet>
             </form>
+        </field>
+    </record>
+
+    <record id="hr_hospital_disease_view_search" model="ir.ui.view">
+        <field name="name">hr.hospital.disease.search</field>
+        <field name="model">hr.hospital.disease</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="complete_name"/>
+                <field name="parent_id"/>
+                <filter string="Верхній рівень" name="root"
+                        domain="[('parent_id', '=', False)]"/>
+                <separator/>
+                <filter string="Архівні" name="inactive"
+                        domain="[('active', '=', False)]"/>
+            </search>
         </field>
     </record>
 
