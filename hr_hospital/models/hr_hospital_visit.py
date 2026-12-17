@@ -46,6 +46,10 @@ class HrHospitalVisit(models.Model):
     )
     summary = fields.Html(string='Епікриз')
     active = fields.Boolean(default=True)
+    same_disease_visit_count = fields.Integer(
+        string='Візити з цією хворобою',
+        compute='_compute_same_disease_visit_count',
+    )
 
     @api.depends('patient_id.name', 'planned_datetime')
     def _compute_name(self):
@@ -54,6 +58,27 @@ class HrHospitalVisit(models.Model):
             if visit.planned_datetime:
                 date = visit.planned_datetime.strftime('%Y-%m-%d %H:%M')
             visit.name = f"{visit.patient_id.name or ''} {date}".strip()
+
+    @api.depends('disease_id')
+    def _compute_same_disease_visit_count(self):
+        for visit in self:
+            if visit.disease_id:
+                visit.same_disease_visit_count = self.search_count([
+                    ('disease_id', '=', visit.disease_id.id),
+                ])
+            else:
+                visit.same_disease_visit_count = 0
+
+    def action_view_same_disease_visits(self):
+        self.ensure_one()
+        return {
+            'type': 'ir.actions.act_window',
+            'name': self.env._('Візити: %s', self.disease_id.display_name),
+            'res_model': 'hr.hospital.visit',
+            'view_mode': 'list,form',
+            'domain': [('disease_id', '=', self.disease_id.id)],
+            'context': {'create': False},
+        }
 
     def write(self, vals):
         done_visits = self.filtered(lambda v: v.state == 'done')
