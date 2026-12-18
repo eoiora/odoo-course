@@ -112,3 +112,19 @@ class HrHospitalVisit(models.Model):
 
     def action_plan(self):
         self.write({'state': 'planned'})
+
+    @api.model
+    def _cron_cancel_overdue_visits(self):
+        """Скасовує заплановані візити, час яких уже минув.
+
+        Метод моделі (@api.model): працює не з виділеними записами,
+        а сам шукає прострочені через search. Його викликають і
+        серверна дія (кнопка в «Діях» списку), і щоденний cron.
+        Повертає кількість скасованих візитів.
+        """
+        overdue = self.search([
+            ('state', '=', 'planned'),
+            ('planned_datetime', '<', fields.Datetime.now()),
+        ])
+        overdue.action_cancel()
+        return len(overdue)

@@ -76,4 +76,14 @@
         <field name="state">done</field>
     </record>
 
+    <!-- Гарантовано прострочений запланований візит (3 дні тому):
+         його має скасувати серверна дія / cron. -->
+    <record id="hr_hospital_visit_demo_15" model="hr.hospital.visit">
+        <field name="patient_id" ref="hr_hospital_patient_demo_3"/>
+        <field name="doctor_id" ref="hr_hospital_doctor_demo_2"/>
+        <field name="disease_id" ref="hr_hospital_disease_bronchitis"/>
+        <field name="planned_datetime" eval="(DateTime.today() - relativedelta(days=3)).strftime('%Y-%m-%d 09:00:00')"/>
+        <field name="state">planned</field>
+    </record>
+
 </odoo>

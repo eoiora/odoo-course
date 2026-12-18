@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Серверна дія: пункт «Скасувати прострочені візити» в меню ⚙ Дії
+         списку візитів. Логіка — у методі моделі, тут лише виклик. -->
+    <record id="hr_hospital_visit_action_cancel_overdue" model="ir.actions.server">
+        <field name="name">Скасувати прострочені візити</field>
+        <field name="model_id" ref="model_hr_hospital_visit"/>
+        <field name="binding_model_id" ref="model_hr_hospital_visit"/>
+        <field name="binding_view_types">list</field>
+        <field name="state">code</field>
+        <field name="code">
+count = model._cron_cancel_overdue_visits()
+action = {
+    'type': 'ir.actions.client',
+    'tag': 'display_notification',
+    'params': {
+        'type': 'info',
+        'message': 'Скасовано прострочених візитів: %s' % count,
+        'next': {'type': 'ir.actions.client', 'tag': 'soft_reload'},
+    },
+}
+        </field>
+    </record>
+
+    <!-- Щоденне автоматичне завдання. noupdate="1": якщо адміністратор
+         змінить розклад чи вимкне cron, оновлення модуля цього не затре. -->
+    <data noupdate="1">
+        <record id="hr_hospital_visit_cron_cancel_overdue" model="ir.cron">
+            <field name="name">Лікарня: скасування прострочених візитів</field>
+            <field name="model_id" ref="model_hr_hospital_visit"/>
+            <field name="state">code</field>
+            <field name="code">model._cron_cancel_overdue_visits()</field>
+            <field name="interval_number">1</field>
+            <field name="interval_type">days</field>
+            <field name="active" eval="True"/>
+        </record>
+    </data>
+
+</odoo>
