@@ -8,6 +8,7 @@
         <field name="doctor_id" ref="hr_hospital_doctor_demo_1"/>
         <field name="insurance_number">AA-1000001</field>
         <field name="blood_type">a_pos</field>
+        <field name="phone">+380501234567</field>
     </record>
 
     <record id="hr_hospital_patient_demo_2" model="hr.hospital.patient">
@@ -17,6 +18,7 @@
         <field name="doctor_id" ref="hr_hospital_doctor_demo_2"/>
         <field name="insurance_number">AA-1000002</field>
         <field name="blood_type">o_neg</field>
+        <field name="phone">+380679876543</field>
     </record>
 
     <record id="hr_hospital_patient_demo_3" model="hr.hospital.patient">
@@ -26,6 +28,7 @@
         <field name="doctor_id" ref="hr_hospital_doctor_demo_2"/>
         <field name="insurance_number">AA-1000003</field>
         <field name="blood_type">ab_pos</field>
+        <field name="phone">+380931112244</field>
     </record>
 
 </odoo>

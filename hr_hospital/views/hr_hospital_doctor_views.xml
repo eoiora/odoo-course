@@ -12,6 +12,7 @@
                 <field name="is_intern"/>
                 <field name="mentor_id"/>
                 <field name="phone"/>
+                <field name="active" column_invisible="True"/>
             </list>
         </field>
     </record>
@@ -21,14 +22,26 @@
         <field name="model">hr.hospital.doctor</field>
         <field name="arch" type="xml">
             <form>
+                <header>
+                    <button name="action_create_visit"
+                            type="object"
+                            string="Записати на візит"
+                            class="btn-primary"
+                            icon="fa-calendar-plus-o"/>
+                </header>
+                <field name="active" invisible="1"/>
                 <sheet>
+                    <widget name="web_ribbon"
+                            title="Архів"
+                            bg_color="text-bg-danger"
+                            invisible="active"/>
                     <div class="oe_title">
                         <h1><field name="name" placeholder="Ім'я лікаря"/></h1>
                     </div>
                     <group>
                         <group>
                             <field name="specialty"/>
-                            <field name="phone"/>
+                            <field name="phone" widget="phone"/>
                             <field name="user_id"/>
                         </group>
                         <group>
@@ -38,6 +51,13 @@
                                    invisible="not is_intern"
                                    domain="[('is_intern', '=', False), ('id', '!=', id)]"/>
                         </group>
+                    </group>
+                    <group string="Відомості про ментора"
+                           name="mentor_info"
+                           invisible="not mentor_id">
+                        <field name="mentor_specialty"/>
+                        <field name="mentor_category_id"/>
+                        <field name="mentor_phone" widget="phone"/>
                     </group>
                     <notebook>
                         <page string="Медичні дані" name="medic_info">
@@ -52,16 +72,96 @@
                                 </group>
                             </group>
                         </page>
+                        <page string="Інтерни"
+                              name="interns"
+                              invisible="is_intern or not intern_ids">
+                            <field name="intern_ids" mode="kanban" readonly="1">
+                                <kanban>
+                                    <field name="name"/>
+                                    <field name="specialty"/>
+                                    <field name="phone"/>
+                                    <templates>
+                                        <t t-name="card">
+                                            <field name="name" class="fw-bold"/>
+                                            <field name="specialty"/>
+                                            <field name="phone"/>
+                                        </t>
+                                    </templates>
+                                </kanban>
+                            </field>
+                        </page>
                     </notebook>
                 </sheet>
             </form>
         </field>
     </record>
 
+    <record id="hr_hospital_doctor_view_kanban" model="ir.ui.view">
+        <field name="name">hr.hospital.doctor.kanban</field>
+        <field name="model">hr.hospital.doctor</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="category_id"
+                    group_create="False"
+                    quick_create="False">
+                <field name="active"/>
+                <field name="is_intern"/>
+                <templates>
+                    <t t-name="menu">
+                        <a role="menuitem" type="open" class="dropdown-item">Відкрити</a>
+                        <a role="menuitem" type="object" name="action_create_visit"
+                           class="dropdown-item">Записати на візит</a>
+                        <a t-if="record.active.raw_value" role="menuitem"
+                           type="archive" class="dropdown-item">Архівувати</a>
+                        <a t-else="" role="menuitem"
+                           type="unarchive" class="dropdown-item">Розархівувати</a>
+                    </t>
+                    <t t-name="card">
+                        <field name="name" class="fw-bold fs-5"/>
+                        <field name="specialty"/>
+                        <div t-if="record.is_intern.raw_value" class="text-muted">
+                            Ментор: <field name="mentor_id"/>
+                        </div>
+                        <field name="phone"/>
+                        <footer>
+                            <button name="action_create_visit"
+                                    type="object"
+                                    class="btn btn-sm btn-primary">
+                                Записати на візит
+                            </button>
+                        </footer>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="hr_hospital_doctor_view_search" model="ir.ui.view">
+        <field name="name">hr.hospital.doctor.search</field>
+        <field name="model">hr.hospital.doctor</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="specialty"/>
+                <field name="category_id"/>
+                <field name="mentor_id"/>
+                <filter string="Ментори" name="mentors"
+                        domain="[('intern_ids', '!=', False)]"/>
+                <filter string="Інтерни" name="interns"
+                        domain="[('is_intern', '=', True)]"/>
+                <separator/>
+                <filter string="Архівні" name="inactive"
+                        domain="[('active', '=', False)]"/>
+                <separator/>
+                <filter string="Кваліфікація" name="group_category"
+                        context="{'group_by': 'category_id'}"/>
+            </search>
+        </field>
+    </record>
+
     <record id="hr_hospital_doctor_action" model="ir.actions.act_window">
         <field name="name">Лікарі</field>
         <field name="res_model">hr.hospital.doctor</field>
-        <field name="view_mode">list,form</field>
+        <field name="view_mode">kanban,list,form</field>
     </record>
 
 </odoo>

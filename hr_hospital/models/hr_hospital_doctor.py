@@ -14,6 +14,7 @@ class HrHospitalDoctor(models.Model):
     category_id = fields.Many2one(
         comodel_name='hospital.doctor.category',
         string='Категорія',
+        group_expand='_read_group_category_ids',
     )
     user_id = fields.Many2one(
         comodel_name='res.users',
@@ -28,7 +29,29 @@ class HrHospitalDoctor(models.Model):
         comodel_name='hr.hospital.doctor',
         string='Ментор',
     )
+    mentor_phone = fields.Char(
+        string='Телефон ментора',
+        related='mentor_id.phone',
+    )
+    mentor_specialty = fields.Char(
+        string='Спеціальність ментора',
+        related='mentor_id.specialty',
+    )
+    mentor_category_id = fields.Many2one(
+        string='Кваліфікація ментора',
+        related='mentor_id.category_id',
+    )
+    intern_ids = fields.One2many(
+        comodel_name='hr.hospital.doctor',
+        inverse_name='mentor_id',
+        string='Інтерни',
+    )
     active = fields.Boolean(default=True)
+
+    @api.model
+    def _read_group_category_ids(self, categories, domain):
+        """Показувати в канбані всі кваліфікації, навіть порожні."""
+        return categories.search([])
 
     @api.depends('category_id.is_intern')
     def _compute_is_intern(self):
@@ -64,3 +87,17 @@ class HrHospitalDoctor(models.Model):
                     'Ментором не може бути лікар-інтерн: %s.',
                     doctor.mentor_id.name,
                 ))
+
+    def action_create_visit(self):
+        """Швидке створення візиту до лікаря (той самий механізм, що й
+        у пацієнта — див. коментар у формі пацієнта, розділ 6)."""
+        self.ensure_one()
+        return {
+            'type': 'ir.actions.act_window',
+            'name': self.env._('Новий візит'),
+            'res_model': 'hr.hospital.visit',
+            'view_mode': 'form',
+            'views': [(False, 'form')],
+            'target': 'new',
+            'context': {'default_doctor_id': self.id},
+        }

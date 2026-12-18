@@ -13,6 +13,7 @@
                 <field name="blood_type"/>
                 <field name="phone"/>
                 <field name="doctor_id"/>
+                <field name="active" column_invisible="True"/>
             </list>
         </field>
     </record>
@@ -22,24 +23,74 @@
         <field name="model">hr.hospital.patient</field>
         <field name="arch" type="xml">
             <form>
+                <header>
+                    <!--
+                        Швидке створення візиту (розділ 6, проєктне рішення).
+                        Обрано кнопку type="object": метод action_create_visit
+                        повертає ir.actions.act_window з target='new', а пацієнта
+                        й персонального лікаря передає через context-ключі
+                        default_patient_id / default_doctor_id — саме з них нова
+                        форма бере заздалегідь заповнені поля. Альтернативою була
+                        окрема XML-дія з context="{'default_patient_id': active_id}";
+                        відмовились, бо значення лікаря залежить від поточного
+                        запису, а в Python це читається, тестується й легко
+                        перевикористовується з канбану лікаря. Вбудований
+                        quick_create не підходить: він працює лише в канбані й
+                        дає тільки поле назви, а візиту потрібні лікар і дата.
+                    -->
+                    <button name="action_create_visit"
+                            type="object"
+                            string="Записати на візит"
+                            class="btn-primary"
+                            icon="fa-calendar-plus-o"/>
+                </header>
+                <field name="active" invisible="1"/>
                 <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_visits"
+                                type="object"
+                                class="oe_stat_button"
+                                icon="fa-stethoscope">
+                            <field name="visit_count"
+                                   widget="statinfo"
+                                   string="Візити"/>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon"
+                            title="Архів"
+                            bg_color="text-bg-danger"
+                            invisible="active"/>
                     <div class="oe_title">
                         <h1><field name="name" placeholder="Ім'я пацієнта"/></h1>
                     </div>
                     <group>
-                        <group>
+                        <group string="Медичні дані">
                             <field name="birth_date"/>
                             <field name="age"/>
                             <field name="gender"/>
                             <field name="blood_type"/>
                         </group>
-                        <group>
-                            <field name="phone"/>
+                        <group string="Контакти та страхування">
+                            <field name="phone" widget="phone"/>
                             <field name="doctor_id"/>
                             <field name="insurance_number"/>
                         </group>
                     </group>
                     <notebook>
+                        <page string="Візити" name="visits">
+                            <field name="visit_ids" readonly="1">
+                                <list>
+                                    <field name="planned_datetime"/>
+                                    <field name="doctor_id"/>
+                                    <field name="disease_id"/>
+                                    <field name="state"
+                                           widget="badge"
+                                           decoration-info="state == 'planned'"
+                                           decoration-success="state == 'done'"
+                                           decoration-muted="state == 'cancelled'"/>
+                                </list>
+                            </field>
+                        </page>
                         <page string="Історія лікарів" name="doctor_history">
                             <field name="doctor_history_ids"
                                    context="{'active_test': False}">
@@ -54,6 +105,33 @@
                     </notebook>
                 </sheet>
             </form>
+        </field>
+    </record>
+
+    <record id="hr_hospital_patient_view_search" model="ir.ui.view">
+        <field name="name">hr.hospital.patient.search</field>
+        <field name="model">hr.hospital.patient</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"
+                       string="ПІБ або телефон"
+                       filter_domain="['|', ('name', 'ilike', self), ('phone', 'ilike', self)]"/>
+                <field name="phone"/>
+                <field name="doctor_id"/>
+                <field name="insurance_number"/>
+                <filter string="Чоловіки" name="male"
+                        domain="[('gender', '=', 'male')]"/>
+                <filter string="Жінки" name="female"
+                        domain="[('gender', '=', 'female')]"/>
+                <separator/>
+                <filter string="Архівні" name="inactive"
+                        domain="[('active', '=', False)]"/>
+                <separator/>
+                <filter string="Персональний лікар" name="group_doctor"
+                        context="{'group_by': 'doctor_id'}"/>
+                <filter string="Стать" name="group_gender"
+                        context="{'group_by': 'gender'}"/>
+            </search>
         </field>
     </record>
 

@@ -4,6 +4,7 @@ from odoo.exceptions import UserError
 
 class HrHospitalVisit(models.Model):
     _name = 'hr.hospital.visit'
+    _inherit = ['mail.thread']
     _description = 'Візит пацієнта'
     _order = 'planned_datetime desc'
 
@@ -23,6 +24,7 @@ class HrHospitalVisit(models.Model):
         string='Статус візиту',
         default='planned',
         required=True,
+        tracking=True,
     )
     planned_datetime = fields.Datetime(
         string='Запланована дата та час',
@@ -34,6 +36,7 @@ class HrHospitalVisit(models.Model):
         comodel_name='hr.hospital.doctor',
         string='Лікар',
         required=True,
+        tracking=True,
     )
     patient_id = fields.Many2one(
         comodel_name='hr.hospital.patient',
@@ -46,6 +49,10 @@ class HrHospitalVisit(models.Model):
     )
     summary = fields.Html(string='Епікриз')
     active = fields.Boolean(default=True)
+    same_disease_visit_count = fields.Integer(
+        string='Візити з цією хворобою',
+        compute='_compute_same_disease_visit_count',
+    )
 
     @api.depends('patient_id.name', 'planned_datetime')
     def _compute_name(self):
@@ -54,6 +61,27 @@ class HrHospitalVisit(models.Model):
             if visit.planned_datetime:
                 date = visit.planned_datetime.strftime('%Y-%m-%d %H:%M')
             visit.name = f"{visit.patient_id.name or ''} {date}".strip()
+
+    @api.depends('disease_id')
+    def _compute_same_disease_visit_count(self):
+        for visit in self:
+            if visit.disease_id:
+                visit.same_disease_visit_count = self.search_count([
+                    ('disease_id', '=', visit.disease_id.id),
+                ])
+            else:
+                visit.same_disease_visit_count = 0
+
+    def action_view_same_disease_visits(self):
+        self.ensure_one()
+        return {
+            'type': 'ir.actions.act_window',
+            'name': self.env._('Візити: %s', self.disease_id.display_name),
+            'res_model': 'hr.hospital.visit',
+            'view_mode': 'list,form',
+            'domain': [('disease_id', '=', self.disease_id.id)],
+            'context': {'create': False},
+        }
 
     def write(self, vals):
         done_visits = self.filtered(lambda v: v.state == 'done')
@@ -87,3 +115,19 @@ class HrHospitalVisit(models.Model):
 
     def action_plan(self):
         self.write({'state': 'planned'})
+
+    @api.model
+    def _cron_cancel_overdue_visits(self):
+        """Скасовує заплановані візити, час яких уже минув.
+
+        Метод моделі (@api.model): працює не з виділеними записами,
+        а сам шукає прострочені через search. Його викликають і
+        серверна дія (кнопка в «Діях» списку), і щоденний cron.
+        Повертає кількість скасованих візитів.
+        """
+        overdue = self.search([
+            ('state', '=', 'planned'),
+            ('planned_datetime', '<', fields.Datetime.now()),
+        ])
+        overdue.action_cancel()
+        return len(overdue)

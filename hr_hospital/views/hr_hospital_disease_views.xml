@@ -55,6 +55,13 @@
                 <separator/>
                 <filter string="Архівні" name="inactive"
                         domain="[('active', '=', False)]"/>
+                <!-- Дерево категорій зліва від списку хвороб. -->
+                <searchpanel>
+                    <field name="parent_id"
+                           string="Категорії"
+                           icon="fa-sitemap"
+                           hierarchize="1"/>
+                </searchpanel>
             </search>
         </field>
     </record>

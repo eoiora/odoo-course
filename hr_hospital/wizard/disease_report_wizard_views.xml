@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="disease_report_wizard_view_form" model="ir.ui.view">
+        <field name="name">hr.hospital.disease.report.wizard.form</field>
+        <field name="model">hr.hospital.disease.report.wizard</field>
+        <field name="arch" type="xml">
+            <form>
+                <p class="text-muted">
+                    Порожні поля не обмежують вибірку:
+                    без жодного фільтра звіт покаже всі візити.
+                </p>
+                <group>
+                    <group>
+                        <field name="doctor_ids" widget="many2many_tags"/>
+                        <field name="disease_ids" widget="many2many_tags"/>
+                    </group>
+                    <group>
+                        <field name="date_from"/>
+                        <field name="date_to"/>
+                    </group>
+                </group>
+                <footer>
+                    <button name="action_show_report"
+                            type="object"
+                            string="Сформувати звіт"
+                            class="btn-primary"/>
+                    <button string="Скасувати" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <!-- binding_type="report" — дія з'являється не в меню «Дії» (⚙),
+         а в меню «Друк» списку та форми лікарів. -->
+    <record id="disease_report_wizard_action" model="ir.actions.act_window">
+        <field name="name">Звіт по хворобах</field>
+        <field name="res_model">hr.hospital.disease.report.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="binding_model_id" ref="model_hr_hospital_doctor"/>
+        <field name="binding_view_types">list,form</field>
+        <field name="binding_type">report</field>
+    </record>
+
+</odoo>

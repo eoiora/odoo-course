@@ -40,10 +40,23 @@
                             type="object"
                             string="Повернути в заплановані"
                             invisible="state != 'cancelled'"/>
-                    <field name="state" widget="statusbar"/>
+                    <field name="state"
+                           widget="statusbar"
+                           options="{'clickable': '1'}"/>
                 </header>
                 <field name="active" invisible="1"/>
                 <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_same_disease_visits"
+                                type="object"
+                                class="oe_stat_button"
+                                icon="fa-stethoscope"
+                                invisible="not disease_id">
+                            <field name="same_disease_visit_count"
+                                   widget="statinfo"
+                                   string="З цією хворобою"/>
+                        </button>
+                    </div>
                     <div class="oe_title">
                         <h1><field name="name"/></h1>
                     </div>
@@ -67,7 +80,50 @@
                         </page>
                     </notebook>
                 </sheet>
+                <!-- Odoo 18+: один тег замість oe_chatter із трьома полями. -->
+                <chatter/>
             </form>
+        </field>
+    </record>
+
+    <record id="hr_hospital_visit_view_calendar" model="ir.ui.view">
+        <field name="name">hr.hospital.visit.calendar</field>
+        <field name="model">hr.hospital.visit</field>
+        <field name="arch" type="xml">
+            <calendar string="Візити"
+                      date_start="planned_datetime"
+                      color="doctor_id"
+                      mode="month"
+                      quick_create="False"
+                      event_open_popup="True">
+                <field name="patient_id"/>
+                <field name="doctor_id" filters="1"/>
+                <field name="disease_id"/>
+                <field name="state"/>
+            </calendar>
+        </field>
+    </record>
+
+    <record id="hr_hospital_visit_view_pivot" model="ir.ui.view">
+        <field name="name">hr.hospital.visit.pivot</field>
+        <field name="model">hr.hospital.visit</field>
+        <field name="arch" type="xml">
+            <pivot string="Аналіз візитів" sample="1">
+                <field name="doctor_id" type="row"/>
+                <field name="planned_datetime" interval="month" type="row"/>
+                <field name="state" type="col"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="hr_hospital_visit_view_graph" model="ir.ui.view">
+        <field name="name">hr.hospital.visit.graph</field>
+        <field name="model">hr.hospital.visit</field>
+        <field name="arch" type="xml">
+            <graph string="Візити по місяцях" type="bar" stacked="True" sample="1">
+                <field name="planned_datetime" interval="month"/>
+                <field name="disease_id"/>
+            </graph>
         </field>
     </record>
 
@@ -86,10 +142,34 @@
                 <filter string="Скасовані" name="cancelled"
                         domain="[('state', '=', 'cancelled')]"/>
                 <separator/>
+                <filter string="Поточний рік" name="current_year"
+                        domain="[('planned_datetime', '&gt;=', (context_today() + relativedelta(month=1, day=1)).strftime('%Y-%m-%d')), ('planned_datetime', '&lt;', (context_today() + relativedelta(years=1, month=1, day=1)).strftime('%Y-%m-%d'))]"/>
+                <separator/>
+                <filter string="Архівні" name="inactive"
+                        domain="[('active', '=', False)]"/>
+                <separator/>
                 <filter string="Статус" name="group_state"
                         context="{'group_by': 'state'}"/>
                 <filter string="Лікар" name="group_doctor"
                         context="{'group_by': 'doctor_id'}"/>
+                <filter string="Хвороба" name="group_disease"
+                        context="{'group_by': 'disease_id'}"/>
+                <filter string="Місяць" name="group_month"
+                        context="{'group_by': 'planned_datetime:month'}"/>
+                <searchpanel view_types="list">
+                    <field name="doctor_id"
+                           string="Лікарі"
+                           icon="fa-user-md"
+                           enable_counters="1"/>
+                    <!-- hierarchize="1": хвороби показано деревом за parent_id;
+                         вибір батьківської категорії фільтрує child_of,
+                         тобто разом з усіма підкатегоріями. -->
+                    <field name="disease_id"
+                           string="Хвороби"
+                           icon="fa-heartbeat"
+                           hierarchize="1"
+                           enable_counters="1"/>
+                </searchpanel>
             </search>
         </field>
     </record>
@@ -97,7 +177,14 @@
     <record id="hr_hospital_visit_action" model="ir.actions.act_window">
         <field name="name">Візити пацієнтів</field>
         <field name="res_model">hr.hospital.visit</field>
-        <field name="view_mode">list,form</field>
+        <field name="view_mode">list,form,calendar,pivot,graph</field>
+    </record>
+
+    <record id="hr_hospital_visit_analysis_action" model="ir.actions.act_window">
+        <field name="name">Аналіз візитів</field>
+        <field name="res_model">hr.hospital.visit</field>
+        <field name="view_mode">pivot,graph,list</field>
+        <field name="context">{'search_default_current_year': 1}</field>
     </record>
 
 </odoo>
