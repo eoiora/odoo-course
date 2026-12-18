@@ -25,11 +25,32 @@
         <field name="name">Андрій Шевчук</field>
         <field name="specialty">Хірург</field>
         <field name="phone">+380933334455</field>
-        <field name="category_id" ref="doctor_category_intern"/>
-        <field name="mentor_id" ref="hr_hospital_doctor_demo_1"/>
+        <field name="category_id" ref="doctor_category_specialist"/>
         <field name="birth_date">2000-11-05</field>
         <field name="gender">male</field>
         <field name="blood_type">b_neg</field>
+    </record>
+
+    <record id="hr_hospital_doctor_demo_4" model="hr.hospital.doctor">
+        <field name="name">Катерина Литвиненко</field>
+        <field name="specialty">Терапевт</field>
+        <field name="phone">+380504445566</field>
+        <field name="category_id" ref="doctor_category_intern"/>
+        <field name="mentor_id" ref="hr_hospital_doctor_demo_1"/>
+        <field name="birth_date">2001-03-22</field>
+        <field name="gender">female</field>
+        <field name="blood_type">a_neg</field>
+    </record>
+
+    <record id="hr_hospital_doctor_demo_5" model="hr.hospital.doctor">
+        <field name="name">Дмитро Савченко</field>
+        <field name="specialty">Педіатр</field>
+        <field name="phone">+380675556677</field>
+        <field name="category_id" ref="doctor_category_intern"/>
+        <field name="mentor_id" ref="hr_hospital_doctor_demo_2"/>
+        <field name="birth_date">2000-08-14</field>
+        <field name="gender">male</field>
+        <field name="blood_type">o_pos</field>
     </record>
 
 </odoo>
