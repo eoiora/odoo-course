@@ -4,6 +4,7 @@ from odoo.exceptions import UserError
 
 class HrHospitalVisit(models.Model):
     _name = 'hr.hospital.visit'
+    _inherit = ['mail.thread']
     _description = 'Візит пацієнта'
     _order = 'planned_datetime desc'
 
@@ -23,6 +24,7 @@ class HrHospitalVisit(models.Model):
         string='Статус візиту',
         default='planned',
         required=True,
+        tracking=True,
     )
     planned_datetime = fields.Datetime(
         string='Запланована дата та час',
@@ -34,6 +36,7 @@ class HrHospitalVisit(models.Model):
         comodel_name='hr.hospital.doctor',
         string='Лікар',
         required=True,
+        tracking=True,
     )
     patient_id = fields.Many2one(
         comodel_name='hr.hospital.patient',

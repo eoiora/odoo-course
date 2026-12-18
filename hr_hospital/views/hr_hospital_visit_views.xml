@@ -80,6 +80,8 @@
                         </page>
                     </notebook>
                 </sheet>
+                <!-- Odoo 18+: один тег замість oe_chatter із трьома полями. -->
+                <chatter/>
             </form>
         </field>
     </record>
