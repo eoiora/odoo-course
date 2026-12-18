@@ -159,6 +159,14 @@
                            string="Лікарі"
                            icon="fa-user-md"
                            enable_counters="1"/>
+                    <!-- hierarchize="1": хвороби показано деревом за parent_id;
+                         вибір батьківської категорії фільтрує child_of,
+                         тобто разом з усіма підкатегоріями. -->
+                    <field name="disease_id"
+                           string="Хвороби"
+                           icon="fa-heartbeat"
+                           hierarchize="1"
+                           enable_counters="1"/>
                 </searchpanel>
             </search>
         </field>

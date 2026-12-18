@@ -39,6 +39,19 @@ class HrHospitalDisease(models.Model):
             else:
                 disease.complete_name = disease.name
 
+    @api.depends_context('hierarchical_naming')
+    def _compute_display_name(self):
+        """Повна назва скрізь, крім дерева в бічній панелі.
+
+        Бічна панель (searchpanel) сама передає контекст
+        hierarchical_naming=False: дерево вже показує вкладеність,
+        тож там достатньо короткої назви.
+        """
+        if self.env.context.get('hierarchical_naming', True):
+            return super()._compute_display_name()
+        for disease in self:
+            disease.display_name = disease.name
+
     @api.constrains('parent_id')
     def _check_parent_id(self):
         if self._has_cycle():

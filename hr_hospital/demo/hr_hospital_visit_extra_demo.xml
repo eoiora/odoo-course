@@ -56,4 +56,24 @@
         <field name="state">planned</field>
     </record>
 
+    <!-- Візити з хворобами-«листками» ієрархії: у бічній панелі клік по
+         «Інфекційні хвороби» має показати і їх (child_of). -->
+    <record id="hr_hospital_visit_demo_13" model="hr.hospital.visit">
+        <field name="patient_id" ref="hr_hospital_patient_demo_2"/>
+        <field name="doctor_id" ref="hr_hospital_doctor_demo_2"/>
+        <field name="disease_id" ref="hr_hospital_disease_demo_seasonal_flu"/>
+        <field name="planned_datetime" eval="DateTime.today().replace(month=3, day=12).strftime('%Y-%m-%d 10:00:00')"/>
+        <field name="visit_datetime" eval="DateTime.today().replace(month=3, day=12).strftime('%Y-%m-%d 10:15:00')"/>
+        <field name="state">done</field>
+    </record>
+
+    <record id="hr_hospital_visit_demo_14" model="hr.hospital.visit">
+        <field name="patient_id" ref="hr_hospital_patient_demo_1"/>
+        <field name="doctor_id" ref="hr_hospital_doctor_demo_1"/>
+        <field name="disease_id" ref="hr_hospital_disease_demo_strep"/>
+        <field name="planned_datetime" eval="DateTime.today().replace(month=6, day=16).strftime('%Y-%m-%d 12:00:00')"/>
+        <field name="visit_datetime" eval="DateTime.today().replace(month=6, day=16).strftime('%Y-%m-%d 12:10:00')"/>
+        <field name="state">done</field>
+    </record>
+
 </odoo>
