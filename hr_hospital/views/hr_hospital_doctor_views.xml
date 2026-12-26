@@ -116,10 +116,16 @@
                            type="unarchive" class="dropdown-item">Розархівувати</a>
                     </t>
                     <t t-name="card">
+                        <!-- Блок 5, п.2: ПІБ, кваліфікація, інтерни ментора. -->
                         <field name="name" class="fw-bold fs-5"/>
+                        <field name="category_id" class="text-muted"/>
                         <field name="specialty"/>
                         <div t-if="record.is_intern.raw_value" class="text-muted">
                             Ментор: <field name="mentor_id"/>
+                        </div>
+                        <div t-if="record.intern_ids.raw_value.length" class="mt-1">
+                            <span class="text-muted">Інтерни:</span>
+                            <field name="intern_ids" widget="many2many_tags"/>
                         </div>
                         <field name="phone"/>
                         <footer>
